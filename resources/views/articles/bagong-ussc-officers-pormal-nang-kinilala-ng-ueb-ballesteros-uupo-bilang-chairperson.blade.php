@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Bagong USSC Officers, pormal nang kinilala ng UEB; Ballesteros, uupo bilang Chairperson | CLSU Collegian')
 @section('page_description', 'Proklamado na ng University Electoral Board ang mga susunod na manunungkulan sa University Supreme Student Council matapos ang halalan.')

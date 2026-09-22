@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'AI-powered chatbot ilulunsad para sa student inquiries | CLSU Collegian')
 @section('page_description', 'Upang mapabilis ang pagtugon sa mga katanungan hinggil sa serbisyong pang-akademiko ng pamantasan, ipakikilala ng Central Luzon State University (CLSU) ang isang Artificial Intelligence (AI)-powered chatbot na nakapaloob sa Comprehensive Academic Information System (CAIS).')

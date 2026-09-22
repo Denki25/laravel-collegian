@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Katapusan ng lahat-lahat | CLSU Collegian')
 @section('page_description', 'Dumating na ang dapithapon, Nariyan na ang huni ng pangwakas na musika')

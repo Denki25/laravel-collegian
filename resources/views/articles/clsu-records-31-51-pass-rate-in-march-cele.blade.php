@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'CLSU records 31.51% pass rate in March CELE | CLSU Collegian')
 @section('page_description', 'Central Luzon State University (CLSU) logged a 31.51% passing rate in the March 2026 Civil Engineering Licensure Examination (CELE), after 46 of its 146 takers passed, as per the results released by the Professional Regulation Commission on April 7.')

@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'CLSU tankers grab 9 medals at SUC III Olympics swimming events | CLSU Collegian')
 @section('page_description', 'CLSU Green Cobras swimming team bagged three gold, four silver, and two bronze in individual swimming events in the 2026 State Universities and Colleges (SUC) III Olympics at Nueva Ecija University of Science and Technology (NEUST) Sumacab Campus.')

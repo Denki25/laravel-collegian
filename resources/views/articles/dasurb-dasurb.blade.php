@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'DASURB? DASURB | CLSU Collegian')
 @section('page_description', 'Kung may summary and conclusion man ang buhay ng mga 4th year ngayong linggo, ito na ang final draft.')

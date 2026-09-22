@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Hindi Guguho ang Punla ng Pangako | CLSU Collegian')
 @section('page_description', 'Sa pagyapak sa maputik at makipot na taniman, Nakapunla ang pangarap na minimithi noon pa man; Mula sa pagpapatubig ng kalupaan, Hanggang sa bungang may dalang kinabukasan.')

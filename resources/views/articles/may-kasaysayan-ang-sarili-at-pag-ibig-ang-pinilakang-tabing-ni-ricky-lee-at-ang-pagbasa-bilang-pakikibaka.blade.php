@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'May Kasaysayan ang Sarili at Pag-ibig: Ang Pinilakang Tabing ni Ricky Lee at ang Pagbasa bilang Pakikibaka | CLSU Collegian')
 @section('page_description', 'Like water, the flow of time never stops. It moves forward, constant and unyielding. So in the midst of the digital age where our attention spans seek instant gratification, one institution refuses to be rushed.')

@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Stars Shaped in Shared Space | CLSU Collegian')
 @section('page_description', 'ExDRAGvaganza became a shared space where identity was not only performed on stage, but recognized, affirmed, and reflected back through every movement, silence, and applause.')

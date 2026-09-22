@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Crossed Out | CLSU Collegian')
 @section('page_description', 'A day after April 8. Exams are finally over.')

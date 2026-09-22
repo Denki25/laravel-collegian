@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Farmgate price ng sibuyas sa Bongabon sumadsad; Imbestigasyon sa imports panawagan ng LGU | CLSU Collegian')
 @section('page_description', 'Humina ang kita ng mga magsasaka sa Bongabon, Nueva Ecija matapos bumagsak sa P30 hanggang P40 kada kilo ang farmgate price ng sibuyas nitong nagdaang Pebrero mula sa presyong P80 hanggang P95 kada kilo noong Enero.')

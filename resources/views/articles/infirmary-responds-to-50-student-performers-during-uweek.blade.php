@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Fare hike kanselado; mga tsuper umaaray sa presyo ng diesel | CLSU Collegian')
 @section('page_description', 'Suspendido ang nakatakdang pagtaas ng pamasahe sa mga pampasaherong sasakyan matapos kanselahin ni Pangulong Ferdinand Marcos Jr. ang nasabing implementasyon nitong Miyerkules, Mar. 18, isang araw bago sana ito ipatupad.')

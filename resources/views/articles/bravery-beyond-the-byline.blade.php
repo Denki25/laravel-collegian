@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Bravery Beyond the Byline | CLSU Collegian')
 @section('page_description', 'The newsroom is often imagined as a world of deadlines, breaking stories, and constant pressure. But for women in Philippine journalism, it is also a space of courage, resilience, and conviction.')

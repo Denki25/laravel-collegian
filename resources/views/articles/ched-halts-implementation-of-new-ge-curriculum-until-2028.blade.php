@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'CHED halts implementation of new GE curriculum until 2028 | CLSU Collegian')
 @section('page_description', 'The Commission on Higher Education (CHED) has postponed the pilot implementation of the reframed General Education (GE) curriculum to allow for further review and consultation with its stakeholders, CHED Chairperson Shirley Agrupis announced in a press conference on May 13.')

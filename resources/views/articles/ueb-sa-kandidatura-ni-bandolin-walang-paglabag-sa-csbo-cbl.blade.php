@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'UEB sa kandidatura ni Bandolin: Walang paglabag sa CSBO-CBL | CLSU Collegian')
 @section('page_description', 'Pinayagan ng University Electoral Board (UEB) ang pagtakbo ni Vice Chairperson-candidate Queen Stefanie Bandolin batay sa mga kwalipikasyon na nakasaad sa Collegiate Student Body Organization-Constitution and Bylaws (CSBO-CBL), base sa inilabas ng lupon na Resolution No. 001, s. 2026 noong Marso 31.')

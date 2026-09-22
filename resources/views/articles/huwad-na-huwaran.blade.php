@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Huwad na Huwaran | CLSU Collegian')
 @section('page_description', 'Unti-unting nalulusaw ang kredibilidad ng Central Luzon State University (CLSU) bilang haligi ng agrikultura at agham dahil ang pangalang matagal nang inuulan ng kontrobersiya ay siya pang itinatanghal sa sentro ng akademikong pagkilala.')

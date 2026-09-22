@@ -42,6 +42,9 @@ Route::get('/issues', [PageController::class, 'issues']);
 Route::get('/multimedia', [PageController::class, 'multimedia']);
 Route::get('/article', [ArticleController::class, 'show']);
 Route::get('/article/{slug}', [ArticleController::class, 'show'])->where('slug', '.*');
+Route::get('/articles/{slug}', function (string $slug) {
+    return redirect()->to('/article/' . ltrim($slug, '/'), 301);
+})->where('slug', '.*');
 
 Route::get('/news', [SectionController::class, 'show'])->defaults('category', 'news');
 Route::get('/opinion', [SectionController::class, 'show'])->defaults('category', 'opinion');

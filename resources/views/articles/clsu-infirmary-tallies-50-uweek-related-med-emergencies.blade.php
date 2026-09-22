@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'CLSU Infirmary tallies 50 UWeek-related med emergencies | CLSU Collegian')
 @section('page_description', 'During the height of the 119th Founding Anniversary of CLSU, the University Infirmary recorded around 50 student performers who sought medical assistance.')

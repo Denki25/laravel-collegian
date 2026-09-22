@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Kung Saan Lumutang ang Cuyapo | CLSU Collegian')
 @section('page_description', 'Isang bagong kapistahan ang sumibol ngayong Marso sa bayan ng Cuyapo, ang Warek-Warek Festival na nagbibigay-pugay sa isang putaheng Ilokano. Indakan sa lansangan, malilikhaing floats, at masisiglang kantahan ang nagbigay-buhay sa taunang kapistahan ng bayan.')

@@ -2,7 +2,7 @@
 @extends('layouts.app')
 @section('page_title', 'CLSU Collegian Article')
 @section('page_description', 'Campus stories, features, and multimedia from the official student publication of Central Luzon State University.')
-@section('canonical_url', url('/=2'))
+@section('canonical_url', url('/article'))
 @section('og_type', 'article')
 @section('body_class', '')
 @section('extra_head')
@@ -19,9 +19,6 @@
             }
         })();
     </script>
-@endsection
-@section('header_after_nav')
-    @include('partials.breaking-ticker')
 @endsection
 
 @section('content')

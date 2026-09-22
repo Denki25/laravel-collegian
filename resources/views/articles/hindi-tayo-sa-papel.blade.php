@@ -1,4 +1,4 @@
-﻿@extends('layouts.share')
+@extends('layouts.share')
 
 @section('page_title', 'Hindi Tayo sa Papel | CLSU Collegian')
 @section('page_description', 'For my family, freedom is the most important gift. Although I didn&#39;t personally experience martial law, I grew up listening to stories about it from my grandmother, Imang.')

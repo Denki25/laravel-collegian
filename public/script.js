@@ -1,4 +1,4 @@
-﻿const siteConfig = window.CLSU_SITE_CONFIG || {};
+const siteConfig = window.CLSU_SITE_CONFIG || {};
 const siteArticles = Array.isArray(window.CLSU_ARTICLES) ? [...window.CLSU_ARTICLES] : [];
 const siteMultimedia = Array.isArray(window.CLSU_MULTIMEDIA)
     ? [...window.CLSU_MULTIMEDIA].sort((left, right) => {
@@ -425,8 +425,8 @@ function normalizeSlugValue(slug) {
     return slug
         .trim()
         .toLowerCase()
-        .replace(/[â€˜â€™â€šâ€›]/g, "'")
-        .replace(/[â€œâ€â€žâ€Ÿ]/g, '"');
+        .replace(/[‘’‚‛]/g, "'")
+        .replace(/[“”„‟]/g, '"');
 }
 
 function getArticleBySlug(slug) {
@@ -729,6 +729,7 @@ function renderArticleCredits(article) {
 
 let animationObserver = null;
 let heroCarouselIntervalId = null;
+let heroCarouselTransitionTimeoutId = null;
 
 function setupAnimationObserver() {
     if (!("IntersectionObserver" in window)) {
@@ -757,16 +758,149 @@ function getFeaturedArticle() {
     return featuredArticles[0] || getArticleBySlug(siteData.featuredSlug) || siteData.articles[0] || null;
 }
 
-function getRelatedArticles(currentArticle) {
-    const currentCategory = normalizeCategoryValue(currentArticle?.category || "");
+function getCarouselKicker(article) {
+    const category = normalizeCategoryValue(article?.category || "");
+    const displayCategory = normalizeCategoryValue(article?.displayCategory || "");
+    const title = `${article?.title || ""} ${article?.summary || ""}`.toLowerCase();
 
-    return siteData.articles
-        .filter((article) => article.slug !== currentArticle.slug)
-        .sort((left, right) => {
-            const leftScore = normalizeCategoryValue(left.category) === currentCategory ? 1 : 0;
-            const rightScore = normalizeCategoryValue(right.category) === currentCategory ? 1 : 0;
-            return rightScore - leftScore;
+    if (article?.featured || (article?.slug && normalizeSlugValue(article.slug) === normalizeSlugValue(siteData.featuredSlug))) {
+        if (category === "news" || displayCategory === "news" || displayCategory === "balita" || title.includes("pass") || title.includes("graduate") || title.includes("licensure")) {
+            return "ACADEMIC EXCELLENCE";
+        }
+
+        return "EDITOR'S PICK";
+    }
+
+    if (category === "news" || displayCategory === "news" || displayCategory === "balita") {
+        if (title.includes("pass") || title.includes("top") || title.includes("graduates") || title.includes("licensure") || title.includes("award")) {
+            return "ACADEMIC EXCELLENCE";
+        }
+
+        return "CAMPUS REPORT";
+    }
+
+    if (category === "features" || displayCategory === "lathalain") {
+        return "STUDENT STORIES";
+    }
+
+    if (category === "sports") {
+        return "ATHLETICS";
+    }
+
+    if (category === "editorial" || category === "column" || category === "opinion") {
+        return "COMMENTARY";
+    }
+
+    if (category === "literary" || category === "komiks") {
+        return "CULTURE";
+    }
+
+    if (category === "devcom") {
+        return "INNOVATION";
+    }
+
+    if (category === "multimedia") {
+        return "SPECIAL COVERAGE";
+    }
+
+    return "";
+}
+
+function getCarouselArticles() {
+    const candidateArticles = siteData.articles.filter((article) => Boolean(getPrimaryArticleImage(article)));
+    const featuredSlug = normalizeSlugValue(siteData.featuredSlug || "");
+
+    return candidateArticles
+        .map((article) => {
+            const articleSlug = normalizeSlugValue(article.slug);
+            const category = normalizeCategoryValue(article.category);
+            const displayCategory = normalizeCategoryValue(article.displayCategory);
+            const isNewsLike = category === "news" || displayCategory === "news" || displayCategory === "balita";
+            const isHighlighted = article.featured || (featuredSlug && articleSlug === featuredSlug);
+            const articleTime = article.date ? new Date(`${article.date}T00:00:00`).getTime() : 0;
+            const recencyScore = Number.isNaN(articleTime) ? 0 : articleTime;
+
+            return {
+                article,
+                score: recencyScore
+                    + (isHighlighted ? 10_000_000_000_000 : 0)
+                    + (article.featured ? 5_000_000_000_000 : 0)
+                    + (isNewsLike ? 2_000_000_000_000 : 0)
+                    + (category === "features" ? 500_000_000_000 : 0)
+                    + (featuredSlug && articleSlug === featuredSlug ? 1_000_000_000_000 : 0)
+            };
         })
+        .sort((left, right) => right.score - left.score || (getDateTimestamp(right.article.date) - getDateTimestamp(left.article.date)))
+        .map((item) => item.article)
+        .slice(0, Math.max(1, Number(siteData.featuredCount) || 5));
+}
+
+function getCarouselAuthorInitials(article) {
+    const source = String(article?.author || article?.authorLine || "").trim();
+    if (!source) {
+        return "";
+    }
+
+    const words = source
+        .replace(/\b(By|Via)\b:?\s*/i, "")
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (words.length === 0) {
+        return "";
+    }
+
+    const initials = words
+        .slice(0, 2)
+        .map((word) => word.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    return initials;
+}
+
+function createCarouselShareButtonsMarkup() {
+    return `
+        <button class="share-btn" data-platform="copy" type="button" aria-label="Copy share link">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M16.5 3h-7A2.5 2.5 0 0 0 7 5.5V6H6.5A2.5 2.5 0 0 0 4 8.5v10A2.5 2.5 0 0 0 6.5 21h7A2.5 2.5 0 0 0 16 18.5V18h.5A2.5 2.5 0 0 0 19 15.5v-10A2.5 2.5 0 0 0 16.5 3Zm-1 15.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1H9v7.5A2.5 2.5 0 0 0 11.5 17H15.5v1.5Zm2.5-3a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1h7A2.5 2.5 0 0 1 18 6.5v9Z"/>
+            </svg>
+        </button>
+        <button class="share-btn" data-platform="facebook" type="button" aria-label="Share on Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.6 1.6-1.6H16V4.8c-.4-.1-1.3-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4V11H7.5v3h2.4v7h3.6Z"/>
+            </svg>
+        </button>
+        <button class="share-btn" data-platform="twitter" type="button" aria-label="Share on X/Twitter">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18.9 2H22l-6.78 7.75L23 22h-6.1l-4.78-6.24L6.66 22H3.54l7.25-8.29L1 2h6.25l4.32 5.7L18.9 2Zm-1.08 18h1.72L6.31 3.9H4.47l13.35 16.1Z"/>
+            </svg>
+        </button>
+        <button class="share-btn" data-platform="instagram" type="button" aria-label="Share on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2Zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95Zm8.95 1.35a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 1.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8Z"/>
+            </svg>
+        </button>
+    `;
+}
+
+function createCarouselSlideMarkup(article, index, total) {
+    const primaryImage = getPrimaryArticleImage(article);
+    const imageMarkup = primaryImage
+        ? `<img src="${primaryImage.src}" alt="${primaryImage.alt || article.title}" class="featured-carousel-slide-image" loading="${index === 0 ? "eager" : "lazy"}" decoding="async">`
+        : `<div class="hero-placeholder"></div>`;
+
+    return `
+        <div class="featured-carousel-slide${index === 0 ? " is-active" : ""}" data-slide-index="${index}" data-slide-slug="${article.slug}" role="group" aria-roledescription="slide" aria-label="${index + 1} of ${total}: ${article.title}">
+            ${imageMarkup}
+        </div>
+    `;
+}
+
+function getRelatedArticles(currentArticle) {
+    return siteData.articles
+        .filter((article) => article.slug !== currentArticle.slug
+            && normalizeCategoryValue(article.category) === "news")
         .slice(0, 3);
 }
 
@@ -890,7 +1024,7 @@ function renderTicker() {
     }
 
     const items = siteData.tickerItems.length > 0 ? siteData.tickerItems : ["Latest updates from CLSU Collegian"];
-    ticker.innerHTML = `<span>BREAKING:</span> ${items.join(" â€¢ ")}`;
+    ticker.innerHTML = `<span>BREAKING:</span> ${items.join(" • ")}`;
 }
 
 function getArticleMedia(article, surface = "article") {
@@ -1081,6 +1215,10 @@ function setupArticleImageCarousel(articleFigure) {
     const totalValue = carousel.querySelector("#articleCarouselTotal");
 
     const totalSlides = slides.length;
+    if (!carousel.hasAttribute("tabindex")) {
+        carousel.setAttribute("tabindex", "0");
+    }
+
     if (totalValue) {
         totalValue.textContent = String(totalSlides);
     }
@@ -1128,6 +1266,18 @@ function setupArticleImageCarousel(articleFigure) {
         });
     });
 
+    carousel.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            applySlide(activeIndex - 1);
+        }
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            applySlide(activeIndex + 1);
+        }
+    });
+
     let touchStartX = 0;
     let touchDeltaX = 0;
 
@@ -1148,6 +1298,8 @@ function setupArticleImageCarousel(articleFigure) {
         applySlide(touchDeltaX < 0 ? activeIndex + 1 : activeIndex - 1);
     });
 }
+
+document.querySelectorAll(".article-featured-figure").forEach(setupArticleImageCarousel);
 
 function stripHtmlTags(value) {
     if (typeof value !== "string") {
@@ -1393,27 +1545,27 @@ function createSearchResultMeta(item) {
             item.platform || "Multimedia",
             item.presenter ? `${item.presenterLabel || "Host/s"} ${item.presenter}` : "",
             item.editor ? `${item.editorLabel || "Editor/s:"} ${item.editor}` : ""
-        ].filter(Boolean).join(" â€¢ ");
+        ].filter(Boolean).join(" • ");
     }
 
     if (item.resultType === "archive") {
         return [
-            item.issueLabel || "KulÃª Archives",
+            item.issueLabel || "Kulê Archives",
             item.date ? formatDate(item.date) : ""
-        ].filter(Boolean).join(" â€¢ ");
+        ].filter(Boolean).join(" • ");
     }
 
     return [
         item.author ? `By ${item.author}` : "",
         item.date ? formatDate(item.date) : "",
         item.readTime || ""
-    ].filter(Boolean).join(" â€¢ ");
+    ].filter(Boolean).join(" • ");
 }
 
 function createSearchResultCard(item) {
     const categoryLabel = item.resultType === "multimedia"
         ? "Multimedia"
-        : (item.resultType === "archive" ? "KulÃª Archives" : (item.displayCategory || item.category || "Article"));
+        : (item.resultType === "archive" ? "Kulê Archives" : (item.displayCategory || item.category || "Article"));
     const actionLabel = item.resultType === "multimedia"
         ? "Watch now"
         : (item.resultType === "archive" ? "View archive" : "Read article");
@@ -1471,7 +1623,7 @@ function createSectionCard(article) {
                     <p>${article.summary}</p>
                     <div class="news-meta">
                         <span>By ${article.author}</span>
-                        <span>â€¢</span>
+                        <span>•</span>
                         <span>${formatDate(article.date)}</span>
                         <span>&bull;</span>
                         <span>${readTime}</span>
@@ -1508,6 +1660,33 @@ function renderTrendingTable(targetId, items) {
             </a>
         `)
         .join("");
+}
+
+function renderHomeEditorialRail(featuredArticle) {
+    const relatedList = document.getElementById("homeRelatedList");
+    const relatedArticles = siteData.articles
+        .filter((article) => article.slug !== featuredArticle?.slug
+            && article.title !== featuredArticle?.title
+            && normalizeCategoryValue(article.category) === "news")
+        .slice(0, 3);
+
+    if (relatedList) {
+        relatedList.innerHTML = relatedArticles.map((article) => {
+            const image = getPrimaryArticleImage(article);
+            return `
+                <a class="home-related-item" href="${getArticleUrl(article.slug)}">
+                    ${image ? `<img src="${image.src}" alt="${image.alt || article.title}" loading="lazy">` : '<span class="home-related-placeholder">NEWS</span>'}
+                    <span>
+                        <strong>NEWS</strong>
+                        <b>${article.title}</b>
+                        <time datetime="${article.date}">${formatDate(article.date)}</time>
+                    </span>
+                </a>
+            `;
+        }).join("");
+    }
+
+    renderTrendingTable("homeTrendingList");
 }
 
 function createMultimediaCard(item, variant = "default") {
@@ -1720,7 +1899,7 @@ function renderMultimedia() {
     const sortedMultimedia = sortItemsByNewest(siteMultimedia);
 
     if (homeGrid) {
-        homeGrid.innerHTML = sortedMultimedia.slice(0, 3).map((item) => createMultimediaCard(item)).join("");
+        homeGrid.innerHTML = sortedMultimedia.slice(0, 3).map((item) => createMultimediaCard(item, "home-compact")).join("");
     }
 
     if (featuredGrid || multimediaPageGrid) {
@@ -1817,7 +1996,7 @@ function createIssueCard(issue, isFeatured = false) {
 
     return `
         <article class="${archiveClasses.join(" ")}"${archiveId}>
-            <a class="archive-cover-link" href="${getIssueUrl(issue)}" aria-label="View ${issue.title} in KulÃª Archives">
+            <a class="archive-cover-link" href="${getIssueUrl(issue)}" aria-label="View ${issue.title} in Kulê Archives">
                 <div class="archive-cover-shell" aria-hidden="true"></div>
                 <img src="${issue.image}" alt="${issue.imageAlt || issue.title}" class="archive-cover-image">
             </a>
@@ -1921,149 +2100,406 @@ function renderHomePage() {
         return;
     }
 
-    const featured = getFeaturedArticle();
+    const carouselRoot = document.getElementById("heroImageWrapper");
+    const heroSlideMedia = document.getElementById("heroSlideMedia");
     const heroCategory = document.getElementById("heroCategory");
     const heroTitle = document.getElementById("heroTitle");
-    const heroSummary = document.getElementById("heroSummary");
     const heroByline = document.getElementById("heroByline");
     const heroDate = document.getElementById("heroDate");
     const heroMetaSeparator = document.getElementById("heroMetaSeparator");
     const heroReadTime = document.getElementById("heroReadTime");
     const heroLink = document.getElementById("heroLink");
-    const heroImageWrapper = document.getElementById("heroImageWrapper");
-    const heroSlideMedia = document.getElementById("heroSlideMedia");
     const heroCarouselDots = document.getElementById("heroCarouselDots");
     const heroPrevButton = document.getElementById("heroPrevButton");
     const heroNextButton = document.getElementById("heroNextButton");
+    const heroShareButtons = document.getElementById("heroShareButtons");
+    const heroAuthorAvatarShell = document.getElementById("heroAuthorAvatarShell");
+    const heroAuthorAvatar = document.getElementById("heroAuthorAvatar");
+    const heroAuthorInitials = document.getElementById("heroAuthorInitials");
+    const featuredArticle = getFeaturedArticle();
+    const carouselItems = (() => {
+        const items = getCarouselArticles();
 
-    if (featured && heroCategory && heroTitle && heroSummary && heroLink && heroImageWrapper && heroSlideMedia) {
-        heroCategory.textContent = getArticleDisplayCategory(featured);
-        heroTitle.textContent = featured.title;
-        heroSummary.textContent = featured.summary;
-        if (heroByline) {
-            const heroBylineText = getAuthorLine(featured);
-            heroByline.textContent = heroBylineText;
-            heroByline.hidden = !heroBylineText;
+        if (items.length > 0) {
+            return items;
         }
-        if (heroDate) {
-            const heroDateText = formatDate(featured.date);
-            heroDate.textContent = heroDateText;
-            heroDate.hidden = !heroDateText;
+
+        if (featuredArticle) {
+            return [featuredArticle];
         }
+
+        return siteData.articles.slice(0, 1);
+    })();
+
+    if (!carouselRoot || !heroSlideMedia || !heroCategory || !heroTitle || !heroLink) {
+        return;
+    }
+
+    renderHomeEditorialRail(carouselItems[0] || featuredArticle);
+
+    let activeIndex = 0;
+    let autoplayPaused = false;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let pointerActive = false;
+    let activePointerId = null;
+    let isHovering = false;
+    let isFocusInside = false;
+    const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    const prefersReducedMotion = () => Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    const autoplayDelay = 6500;
+    const transitionDelay = 680;
+
+    const setPausedState = (paused) => {
+        autoplayPaused = paused;
+
+        if (!paused) {
+            startAutoplay();
+            return;
+        }
+
+        stopAutoplay();
+    };
+
+    const updateMetaVisibility = () => {
+        const hasDate = Boolean(heroDate && heroDate.textContent.trim());
+        const hasReadTime = Boolean(heroReadTime && heroReadTime.textContent.trim());
+
         if (heroMetaSeparator) {
-            const showSeparator = Boolean((heroDate && heroDate.textContent.trim()) && (heroByline && heroByline.textContent.trim()));
-            heroMetaSeparator.hidden = !showSeparator;
+            heroMetaSeparator.hidden = !(hasDate && hasReadTime);
         }
+    };
+
+    const renderShareButtons = () => {
+        if (heroShareButtons && !heroShareButtons.innerHTML.trim()) {
+            heroShareButtons.innerHTML = createCarouselShareButtonsMarkup();
+        }
+    };
+
+    const updateCarouselDetails = (article) => {
+        if (!article) {
+            return;
+        }
+
+        const displayCategory = getArticleDisplayCategory(article).toUpperCase();
+        const byline = getAuthorLine(article);
+        const dateText = formatDate(article.date);
+        const readTimeText = article.readTime || "";
+        const initials = getCarouselAuthorInitials(article);
+
+        heroCategory.textContent = displayCategory || "ARTICLE";
+        heroCategory.hidden = !displayCategory;
+
+        heroTitle.textContent = article.title || "";
+        heroLink.href = getArticleUrl(article.slug);
+        heroLink.setAttribute("aria-label", `Read ${article.title}`);
+
+        if (heroByline) {
+            heroByline.textContent = byline;
+            heroByline.hidden = !byline;
+        }
+
+        if (heroDate) {
+            heroDate.textContent = dateText;
+            heroDate.hidden = !dateText;
+        }
+
         if (heroReadTime) {
-            heroReadTime.textContent = featured.readTime || "10 min";
+            heroReadTime.textContent = readTimeText;
+            heroReadTime.hidden = !readTimeText;
         }
-        heroLink.href = getArticleUrl(featured.slug);
 
-        const heroArticles = getRecentArticlesByCategory(siteData.featuredCategory, siteData.featuredCount)
-            .filter((article) => article.image);
-        const fallbackCarouselItems = siteData.articles
-            .filter((article) => article.image)
-            .slice(0, siteData.featuredCount);
-        const carouselItems = heroArticles.length > 0 ? heroArticles : (fallbackCarouselItems.length > 0 ? fallbackCarouselItems : [featured]);
-        let activeIndex = 0;
+        if (heroAuthorAvatarShell && heroAuthorAvatar && heroAuthorInitials) {
+            heroAuthorInitials.textContent = initials;
+            heroAuthorAvatar.hidden = true;
+            heroAuthorAvatar.removeAttribute("src");
+            heroAuthorAvatar.alt = "";
+            heroAuthorAvatarShell.hidden = !initials;
+        }
 
-        const startCarouselAutoplay = () => {
-            if (heroCarouselIntervalId) {
-                window.clearInterval(heroCarouselIntervalId);
-            }
+        updateMetaVisibility();
+        renderShareButtons();
 
-            if (carouselItems.length > 1) {
-                heroCarouselIntervalId = window.setInterval(() => {
-                    const nextIndex = (activeIndex + 1) % carouselItems.length;
-                    applyHeroSlide(nextIndex);
-                }, 4500);
-            } else {
-                heroCarouselIntervalId = null;
-            }
-        };
+        window.__CLSU_ACTIVE_ARTICLE_SLUG = article.slug;
+        carouselRoot.setAttribute("aria-label", `${displayCategory || "Featured article"}: ${article.title}`);
+    };
 
-        const resetCarouselAutoplay = () => {
-            startCarouselAutoplay();
-        };
+    heroSlideMedia.innerHTML = carouselItems.map((article, index) => createCarouselSlideMarkup(article, index, carouselItems.length)).join("");
 
-        const applyHeroSlide = (index) => {
-            const nextArticle = carouselItems[index];
-            if (!nextArticle) {
-                return;
-            }
+    const slideElements = Array.from(heroSlideMedia.querySelectorAll(".featured-carousel-slide"));
 
-            activeIndex = index;
-            heroImageWrapper.classList.add("is-transitioning");
+    const setActiveSlide = (index, options = {}) => {
+        if (!carouselItems.length) {
+            return;
+        }
 
-            window.setTimeout(() => {
-                heroSlideMedia.innerHTML = nextArticle.image
-                    ? `<img src="${nextArticle.image}" alt="${nextArticle.imageAlt || nextArticle.title}">`
-                    : `<div class="hero-placeholder"></div>`;
+        const normalizedIndex = ((index % carouselItems.length) + carouselItems.length) % carouselItems.length;
+        const article = carouselItems[normalizedIndex];
+        if (!article) {
+            return;
+        }
 
-                if (heroCarouselDots) {
-                    heroCarouselDots.querySelectorAll(".hero-carousel-dot").forEach((dot, dotIndex) => {
-                        dot.classList.toggle("active", dotIndex === activeIndex);
-                        dot.setAttribute("aria-pressed", dotIndex === activeIndex ? "true" : "false");
-                    });
-                }
+        activeIndex = normalizedIndex;
+        updateCarouselDetails(article);
 
-                window.requestAnimationFrame(() => {
-                    heroImageWrapper.classList.remove("is-transitioning");
-                });
-            }, 180);
-        };
+        slideElements.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            slide.classList.toggle("is-active", isActive);
+            slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+        });
 
+        if (heroCarouselDots) {
+            heroCarouselDots.querySelectorAll(".hero-carousel-dot").forEach((dot, dotIndex) => {
+                const isActive = dotIndex === activeIndex;
+                dot.classList.toggle("active", isActive);
+                dot.setAttribute("aria-current", isActive ? "true" : "false");
+                dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+        }
+
+        heroSlideMedia.style.transition = prefersReducedMotion() || options.immediate ? "none" : "";
+        heroSlideMedia.style.transform = `translate3d(-${normalizedIndex * 100}%, 0, 0)`;
+
+        carouselRoot.classList.add("is-transitioning");
+        window.clearTimeout(heroCarouselTransitionTimeoutId);
+        heroCarouselTransitionTimeoutId = window.setTimeout(() => {
+            carouselRoot.classList.remove("is-transitioning");
+        }, prefersReducedMotion() || options.immediate ? 0 : transitionDelay);
+    };
+
+    const stopAutoplay = () => {
         if (heroCarouselIntervalId) {
             window.clearInterval(heroCarouselIntervalId);
             heroCarouselIntervalId = null;
         }
+    };
 
-        if (heroCarouselDots) {
-            heroCarouselDots.innerHTML = carouselItems.length > 1
-                ? carouselItems.map((article, index) => `
-                    <button
-                        type="button"
-                        class="hero-carousel-dot${index === 0 ? " active" : ""}"
-                        data-hero-index="${index}"
-                        aria-label="Show ${article.title}">
-                    </button>
-                `).join("")
-                : "";
+    const startAutoplay = () => {
+        stopAutoplay();
 
-            heroCarouselDots.querySelectorAll(".hero-carousel-dot").forEach((dot) => {
-                dot.addEventListener("click", () => {
-                    const nextIndex = Number(dot.dataset.heroIndex);
-                    if (Number.isNaN(nextIndex) || nextIndex === activeIndex) {
-                        return;
-                    }
-
-                    applyHeroSlide(nextIndex);
-                    resetCarouselAutoplay();
-                });
-            });
+        if (prefersReducedMotion() || autoplayPaused || carouselItems.length <= 1) {
+            return;
         }
 
-        if (heroPrevButton) {
-            heroPrevButton.hidden = carouselItems.length <= 1;
-            heroPrevButton.addEventListener("click", () => {
-                const nextIndex = (activeIndex - 1 + carouselItems.length) % carouselItems.length;
-                applyHeroSlide(nextIndex);
-                resetCarouselAutoplay();
-            });
+        heroCarouselIntervalId = window.setInterval(() => {
+            if (autoplayPaused || isHovering || isFocusInside || pointerActive) {
+                return;
+            }
+
+            setActiveSlide(activeIndex + 1);
+        }, autoplayDelay);
+    };
+
+    const goToPreviousSlide = () => {
+        setActiveSlide(activeIndex - 1);
+        if (!autoplayPaused) {
+            startAutoplay();
+        }
+    };
+
+    const goToNextSlide = () => {
+        setActiveSlide(activeIndex + 1);
+        if (!autoplayPaused) {
+            startAutoplay();
+        }
+    };
+
+    const handleCarouselKeydown = (event) => {
+        if (event.defaultPrevented) {
+            return;
         }
 
-        if (heroNextButton) {
-            heroNextButton.hidden = carouselItems.length <= 1;
-            heroNextButton.addEventListener("click", () => {
-                const nextIndex = (activeIndex + 1) % carouselItems.length;
-                applyHeroSlide(nextIndex);
-                resetCarouselAutoplay();
-            });
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            goToPreviousSlide();
+            return;
         }
 
-        applyHeroSlide(0);
-        startCarouselAutoplay();
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            goToNextSlide();
+            return;
+        }
+
+        if (event.key === "Home") {
+            event.preventDefault();
+            setActiveSlide(0);
+            if (!autoplayPaused) {
+                startAutoplay();
+            }
+            return;
+        }
+
+        if (event.key === "End") {
+            event.preventDefault();
+            setActiveSlide(carouselItems.length - 1);
+            if (!autoplayPaused) {
+                startAutoplay();
+            }
+        }
+    };
+
+    const bindCarouselDots = () => {
+        if (!heroCarouselDots) {
+            return;
+        }
+
+        heroCarouselDots.innerHTML = carouselItems.length > 1
+            ? carouselItems.map((article, index) => `
+                <button
+                    type="button"
+                    class="hero-carousel-dot${index === 0 ? " active" : ""}"
+                    data-hero-index="${index}"
+                    aria-label="Show ${article.title}"
+                    aria-current="${index === 0 ? "true" : "false"}"
+                    aria-pressed="${index === 0 ? "true" : "false"}">
+                </button>
+            `).join("")
+            : "";
+
+        heroCarouselDots.querySelectorAll(".hero-carousel-dot").forEach((dot) => {
+            dot.addEventListener("click", () => {
+                const nextIndex = Number(dot.dataset.heroIndex);
+                if (Number.isNaN(nextIndex) || nextIndex === activeIndex) {
+                    return;
+                }
+
+                setActiveSlide(nextIndex);
+                if (!autoplayPaused) {
+                    startAutoplay();
+                }
+            });
+        });
+    };
+
+    const handlePointerDown = (event) => {
+        if (event.button !== undefined && event.button !== 0) {
+            return;
+        }
+
+        if (event.target.closest("button, a, input, textarea, select, label")) {
+            return;
+        }
+
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        pointerActive = true;
+        activePointerId = event.pointerId;
+
+        try {
+            carouselRoot.setPointerCapture(event.pointerId);
+        } catch (error) {
+            // Ignore pointer capture failures on older browsers.
+        }
+    };
+
+    const handlePointerMove = (event) => {
+        if (!pointerActive || event.pointerId !== activePointerId) {
+            return;
+        }
+
+        const deltaX = event.clientX - pointerStartX;
+        const deltaY = event.clientY - pointerStartY;
+
+        if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 18) {
+            pointerActive = false;
+        }
+    };
+
+    const handlePointerUp = (event) => {
+        if (!pointerActive || event.pointerId !== activePointerId) {
+            return;
+        }
+
+        const deltaX = event.clientX - pointerStartX;
+        const deltaY = event.clientY - pointerStartY;
+        pointerActive = false;
+        activePointerId = null;
+
+        try {
+            carouselRoot.releasePointerCapture(event.pointerId);
+        } catch (error) {
+            // Ignore pointer capture failures on older browsers.
+        }
+
+        if (Math.abs(deltaX) < 42 || Math.abs(deltaY) > Math.abs(deltaX)) {
+            return;
+        }
+
+        if (deltaX > 0) {
+            goToPreviousSlide();
+        } else {
+            goToNextSlide();
+        }
+    };
+
+    if (heroPrevButton) {
+        heroPrevButton.hidden = carouselItems.length <= 1;
+        heroPrevButton.addEventListener("click", () => {
+            goToPreviousSlide();
+        });
     }
+
+    if (heroNextButton) {
+        heroNextButton.hidden = carouselItems.length <= 1;
+        heroNextButton.addEventListener("click", () => {
+            goToNextSlide();
+        });
+    }
+
+    renderShareButtons();
+    bindCarouselDots();
+
+    carouselRoot.addEventListener("keydown", handleCarouselKeydown);
+    carouselRoot.addEventListener("pointerdown", handlePointerDown);
+    carouselRoot.addEventListener("pointermove", handlePointerMove);
+    carouselRoot.addEventListener("pointerup", handlePointerUp);
+    carouselRoot.addEventListener("pointercancel", () => {
+        pointerActive = false;
+        activePointerId = null;
+    });
+
+    carouselRoot.addEventListener("mouseenter", () => {
+        isHovering = true;
+        setPausedState(true);
+    });
+
+    carouselRoot.addEventListener("mouseleave", () => {
+        isHovering = false;
+        setPausedState(isFocusInside || pointerActive);
+    });
+
+    carouselRoot.addEventListener("focusin", () => {
+        isFocusInside = true;
+        setPausedState(true);
+    });
+
+    carouselRoot.addEventListener("focusout", (event) => {
+        if (event.relatedTarget && carouselRoot.contains(event.relatedTarget)) {
+            return;
+        }
+
+        isFocusInside = false;
+        setPausedState(isHovering || pointerActive);
+    });
+
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
+        reducedMotionQuery.addEventListener("change", () => {
+            const shouldReduceMotion = prefersReducedMotion();
+            heroSlideMedia.style.transition = shouldReduceMotion ? "none" : "";
+            setActiveSlide(activeIndex, { immediate: shouldReduceMotion });
+            if (!shouldReduceMotion) {
+                autoplayPaused = false;
+                startAutoplay();
+            } else {
+                stopAutoplay();
+            }
+        });
+    }
+
+    setActiveSlide(0, { immediate: true });
+    autoplayPaused = false;
+    startAutoplay();
 
     const seenCategories = new Set();
 
@@ -2247,7 +2683,7 @@ function renderArticlePage() {
     const relatedList = document.getElementById("relatedList");
     const relatedHeading = document.querySelector(".related-articles h3");
     if (relatedHeading) {
-        relatedHeading.textContent = "Read More";
+        relatedHeading.textContent = "Related Articles";
     }
     relatedList.innerHTML = getRelatedArticles(article).map((related) => `
         <a class="related-card" href="${getArticleUrl(related.slug)}" aria-label="Read ${related.title}">
@@ -2257,8 +2693,9 @@ function renderArticlePage() {
                 ? `<img src="${getPrimaryArticleImage(related).src}" alt="${getPrimaryArticleImage(related).alt || related.title}">`
                 : createArticlePlaceholder(related, "related-thumb-placeholder"))}
             <div class="related-content">
-                <h4>${related.title}</h4>
-                <p>${related.summary}</p>
+                <span class="related-category">${getArticleDisplayCategory(related)}</span>
+                <span class="related-title">${related.title}</span>
+                <time>${formatDate(related.date)}</time>
             </div>
         </a>
     `).join("");
@@ -2719,4 +3156,3 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
-
