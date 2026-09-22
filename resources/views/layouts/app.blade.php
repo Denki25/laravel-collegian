@@ -53,7 +53,6 @@
     $bodyClassHtml = $bodyClass ? ' class="' . e($bodyClass) . '"' : '';
 @endphp
 <body{!! $bodyAttributesHtml !!}{!! $bodyClassHtml !!}>
-    @yield('preheader')
     @include('partials.header')
     @yield('content')
     @include('partials.footer')

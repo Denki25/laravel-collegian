@@ -11,9 +11,13 @@ services:
         generateValue: true
       - key: APP_DEBUG
         value: false
+      - key: STATAMIC_PRO_ENABLED
+        value: true
       - key: PORT
         value: 10000
-      - key: DB_CONNECTION
-        value: sqlite
-      - key: DB_DATABASE
-        value: /tmp/database.sqlite
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: SESSION_SECURE_COOKIE
+        value: true
+      - key: CACHE_STORE
+        value: array

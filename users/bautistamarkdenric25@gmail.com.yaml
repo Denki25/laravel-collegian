@@ -1,0 +1,8 @@
+name: Denric
+super: true
+id: 7d2e9211-b895-4268-aed0-0a115307a133
+password_hash: $2y$12$qt2u/0FjBIpYBlwWkT/jX.goTziskYzIELo86b1ukhACkCdyAzK22
+preferences:
+  collections:
+    articles:
+      view: list

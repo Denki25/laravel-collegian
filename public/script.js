@@ -1017,12 +1017,6 @@ function renderTicker() {
         return;
     }
 
-    const tickerWrap = ticker.closest(".breaking-news");
-    const header = tickerWrap ? tickerWrap.closest("header") : null;
-    if (tickerWrap && header && header.parentElement === document.body && header.previousElementSibling !== tickerWrap) {
-        document.body.insertBefore(tickerWrap, header);
-    }
-
     const items = siteData.tickerItems.length > 0 ? siteData.tickerItems : ["Latest updates from CLSU Collegian"];
     ticker.innerHTML = `<span>BREAKING:</span> ${items.join(" • ")}`;
 }

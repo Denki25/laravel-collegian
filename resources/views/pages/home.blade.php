@@ -6,10 +6,6 @@
 @section('og_title', 'CLSU Collegian | The Official Student Publication of CLSU')
 @section('og_description', 'Official student publication of Central Luzon State University featuring news, features, opinion, sports, literary, multimedia, and archives.')
 @section('body_class', 'home-page')
-@section('preheader')
-    @include('partials.breaking-ticker')
-@endsection
-
 @section('content')
     <main>
         <section class="hero">

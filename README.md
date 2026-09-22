@@ -1,6 +1,6 @@
 # CLSU Collegian Laravel + Statamic Guide
 
-This project is now a Laravel site with Statamic for flat-file content.
+This project is a Laravel site that uses Statamic for flat-file content. Article entries are stored as Markdown files in the repository, and can also be edited in Statamic's browser-based Control Panel.
 
 What is already in Statamic:
 - Articles
@@ -12,7 +12,7 @@ What is still in the legacy static files for now:
 
 If you want, we can migrate multimedia and issues into Statamic later too. For now, this README explains how to update everything that is currently in the repo.
 
-## Where the control panel is
+## Control Panel
 
 Statamic has a browser-based admin area called the Control Panel.
 
@@ -27,6 +27,15 @@ What it is for:
 - Manage content without opening Markdown files directly
 - Publish or unpublish content
 
+### Statamic Pro trial notice
+
+This local project has Statamic Pro enabled so more than one editor account can use the Control Panel. You may see a licensing alert after signing in.
+
+- For local development, click **Snooze** and continue working.
+- Before deploying a live site, add a valid Statamic Pro license through **Manage Licenses**.
+
+### Accounts and password resets
+
 If you do not have a login yet, create a Statamic user from the terminal:
 
 ```powershell
@@ -38,6 +47,8 @@ Choose:
 - your email
 - a password
 - `yes` when asked if the user should be a super user
+
+The local `.env` uses `MAIL_MAILER=log`, so password-reset messages are saved to the local log instead of being delivered to an email inbox. To send real password-reset emails on a deployed site, configure a real SMTP provider in `.env` (`MAIL_MAILER`, host, port, username, password, and from address).
 
 ## Recommended workflow
 
@@ -64,7 +75,21 @@ Example file:
 content/collections/articles/2026-07-15.clsu-posts-38-new-master-plumbers-in-july-2026-mple.md
 ```
 
-### Step-by-step: add a new article in VS Code
+### Edit an existing article in VS Code
+
+1. Open `content/collections/articles/`
+2. Open the article's `.md` file. The filename begins with its date and slug.
+3. Update the YAML front matter between the opening `---` and closing `---`.
+4. Update the article body below the closing `---` using HTML or Markdown.
+5. Save the file and refresh the article page.
+
+For example, this article is edited here:
+
+```text
+content/collections/articles/2026-05-21.gov-umali-to-be-awarded-honoris-causa-once-ched-oks-clsu-bor-endorsement.md
+```
+
+### Add a new article in VS Code
 
 1. Open `content/collections/articles/`
 2. Duplicate an existing `.md` file
@@ -80,27 +105,32 @@ content/collections/articles/2026-07-15.clsu-posts-38-new-master-plumbers-in-jul
 Use these fields in the front matter:
 
 - `title`
+- `slug`
 - `category`
 - `displayCategory`
 - `summary`
 - `author`
 - `authorLine`
+- `date`
 - `readTime`
 - `image`
 - `imageAlt`
 - `imageCaption`
 - `featured`
+- `published`
 
 Example:
 
 ```yaml
 ---
 title: 'My New Article'
+slug: my-new-article
 category: 'News'
 displayCategory: 'NEWS'
 summary: 'Short summary shown in cards and previews.'
 author: 'YOUR NAME'
 authorLine: 'By YOUR NAME/CLSU Collegian'
+date: '2026-07-26'
 readTime: '3 min read'
 image: 'PHOTOS/NEWS/my-image.jpg'
 imageAlt: 'Description of the image'
@@ -110,16 +140,15 @@ published: true
 ---
 ```
 
-### Step-by-step: add a new article in the Control Panel
+### Create or update an article in the Control Panel
 
 1. Open `http://127.0.0.1:8000/cp`
 2. Log in
 3. Go to `Collections`
 4. Open `Articles`
-5. Click `Create Entry`
-6. Fill in the fields
-7. Add your body text
-8. Save and publish
+5. To update an article, click its title. To create one, click `Create Entry`.
+6. Update the fields and article body.
+7. Click `Save & Publish` when the article is ready to appear on the site.
 
 ### What happens after you save
 
@@ -285,10 +314,26 @@ PHOTOS/NEWS/news16.jpg
 4. Commit and push to GitHub
 5. Render or your host deploys the new version
 
+## Production deployment requirements
+
+The Docker image runs Nginx and PHP-FPM as an unprivileged `app` user. It does not run Laravel's development server or database migrations at startup.
+
+Set these service environment variables in Railway or another Docker host:
+
+- `APP_KEY`: a unique Laravel application key. Generate one locally with `php artisan key:generate --show` and save it as a secret in the host dashboard.
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL`: the public HTTPS URL of the deployed site.
+- `SESSION_DRIVER=cookie`
+- `SESSION_SECURE_COOKIE=true`
+- `CACHE_STORE=array`
+- `STATAMIC_PRO_ENABLED=true` if the site will keep multiple Statamic editor accounts. A Statamic Pro license is required before the site goes live.
+
+Articles and Statamic editor accounts are file-based (`content/` and `users/`), so they are deployed with the repository and do not depend on SQLite. The app does not use the SQLite database at runtime with the configuration above. If you later add database-backed Laravel users, queues, sessions, cache, or other persistent application data, provision a managed database or persistent disk first.
+
 ## Quick summary
 
 - Articles: use Statamic entries in `content/collections/articles/` or the Control Panel
 - Multimedia: edit `public/data/multimedia.js`
 - Issues: edit `public/data/issues.js`
 - Control Panel: `http://127.0.0.1:8000/cp`
-
