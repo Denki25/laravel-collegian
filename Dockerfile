@@ -36,9 +36,9 @@ COPY --from=frontend /app/public/build ./public/build
 COPY docker/nginx.conf.template /etc/nginx/templates/app.conf.template
 COPY docker/start-container.sh /usr/local/bin/start-container
 
-RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chmod +x /usr/local/bin/start-container \
-    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 8080
