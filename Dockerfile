@@ -10,15 +10,45 @@ RUN npm run build
 
 FROM php:8.4-fpm
 
+FROM php:8.4-fpm
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential git unzip zip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype-dev libwebp-dev zlib1g-dev libonig-dev libsqlite3-dev curl nginx gettext-base \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j$(nproc) gd pdo_mysql pdo_sqlite zip \
-    && groupadd --system --gid 10001 app \
-    && useradd --system --uid 10001 --gid app --home-dir /var/www --shell /usr/sbin/nologin app \
-    && sed -ri 's/^user = .*/user = app/; s/^group = .*/group = app/' /usr/local/etc/php-fpm.d/www.conf \
-    && printf '%s\n' 'clear_env = no' > /usr/local/etc/php-fpm.d/zz-environment.conf \
+    build-essential \
+    git \
+    unzip \
+    zip \
+    libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype-dev \
+    libwebp-dev \
+    zlib1g-dev \
+    libonig-dev \
+    curl \
+    nginx \
+    gettext-base \
+    pkg-config \
     && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd \
+    --with-freetype \
+    --with-jpeg \
+    --with-webp
+
+RUN docker-php-ext-install -j"$(nproc)" \
+    gd \
+    pdo_mysql \
+    pdo_sqlite \
+    zip
+
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app \
+       --home-dir /var/www \
+       --shell /usr/sbin/nologin app \
+    && sed -ri 's/^user = .*/user = app/; s/^group = .*/group = app/' \
+       /usr/local/etc/php-fpm.d/www.conf \
+    && printf '%s\n' 'clear_env = no' \
+       > /usr/local/etc/php-fpm.d/zz-environment.conf
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
