@@ -1,4 +1,4 @@
-@php($activePage = 'about')
+﻿@php($activePage = 'about')
 @extends('layouts.app')
 @section('page_title', 'About | CLSU Collegian')
 @section('page_description', 'Learn more about CLSU Collegian, the official student publication of Central Luzon State University.')
@@ -65,7 +65,7 @@
                 <div class="board-group">
                     <h3 class="board-group-title">EXECUTIVES</h3>
                     <div class="board-grid executives-grid">
-                        <div class="board-member"><div class="member-info"><h3>ALIANAH MARIE PANGILINAN</h3><p class="member-title">Editor-in-chief</p></div></div>
+                        <div class="board-member"><div class="member-info"><h3>ALIANAH MARIE PANGILINAN</h3><p class="member-title">Editor-in-Chief</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>JAMES WILLIAM SORIANO</h3><p class="member-title">Associate Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>HANNA CATHERINE<br>MALLARI</h3><p class="member-title">Managing Editor for Administration</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>KATRINA ALESSANDRA DANTING</h3><p class="member-title">Managing Editor for Finance</p></div></div>
@@ -75,10 +75,10 @@
                 <div class="board-group">
                     <h3 class="board-group-title">SECTION EDITORS AND VISUAL HEADS</h3>
                     <div class="board-grid editors-grid">
-                        <div class="board-member"><div class="member-info"><h3>DENNIS <br>MOISES</h3><p class="member-title">News Editor</p></div></div>
+                        <div class="board-member"><div class="member-info"><h3>ELJOHN<br>TOLENTINO</h3><p class="member-title">News Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>ALLAN <br>BULATAO</h3><p class="member-title">Opinion Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>REGINA ROSE<br>SUPEÑA</h3><p class="member-title">Features Editor</p></div></div>
-                        <div class="board-member"><div class="member-info"><h3>ELJOHN <br>TOLENTINO</h3><p class="member-title">Sports Editor</p></div></div>
+                        <div class="board-member"><div class="member-info"><h3>LANCE<br>VILORIA</h3><p class="member-title">Sports Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>REYMARC <br> ABAYA</h3><p class="member-title">DevCom Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>CHARLES KENNETH NEPOMUCENO</h3><p class="member-title">Literary Editor</p></div></div>
                         <div class="board-member"><div class="member-info"><h3>CASSANDRA <br>CANSINO</h3><p class="member-title">Head Illustrator</p></div></div>
