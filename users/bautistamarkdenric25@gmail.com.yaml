@@ -6,3 +6,5 @@ preferences:
   collections:
     articles:
       view: list
+    multimedia:
+      view: list

@@ -17,7 +17,7 @@ Rules when adding an article:
 - Put images in the matching `PHOTOS/` folder when possible.
 - For `News` articles, you can add an optional `imageCaption` string to show a small gray caption under the main image on `article`.
 - Choose a credit label preset when needed:
-  - `via` for most write-ups
+  - `by` for most write-ups
   - `written` for Literary and First POV write-ups
   - `filipino` for Filipino labels
 
@@ -86,7 +86,7 @@ Optional structured credits:
 ```js
 {
     credits: {
-        labelPreset: "via", // or "written" or "filipino"
+        labelPreset: "by", // or "written" or "filipino"
         by: "Author Name, CLSU Collegian",
         photosBy: "Photographer Name, CLSU Collegian",
         layoutBy: "Layout Artist Name, CLSU Collegian",
@@ -107,7 +107,7 @@ Optional structured credits:
 
 Available built-in label presets:
 
-- `via`: `Via:`, `Illustrated by:`, `Animation by:`, `Photo by:` or `Photos by:`, `Layout by:`
+- `by`: `By:`, `Illustrated by:`, `Animation by:`, `Photo by:` or `Photos by:`, `Layout by:`
 - `written`: `Written by:`, `Illustrated by:`, `Animation by:`, `Photo by:` or `Photos by:`, `Layout by:`
 - `filipino`: quick default labels only
 
@@ -138,11 +138,11 @@ You can also mix English and Filipino labels in the same article. Example:
 
 ```js
 credits: {
-    labelPreset: "via",
+    labelPreset: "by",
     by: "Justine Ace Sandoval, CLSU Collegian",
     layoutBy: "Asher Terby Esquivel, CLSU Collegian",
     labels: {
-        by: "Via:",
+        by: "By:",
         layoutBy: "Inianyo ni:"
     }
 }

@@ -5,7 +5,7 @@
 // 4. Keep each slug unique.
 // 5. Save images inside PHOTOS/KOMIKS/ and update the image path.
 // 6. For animated/video komiks, use literaryMedia.card and literaryMedia.article with a video embed URL.
-// 7. Use credits.labelPreset: "via", "written", or "filipino" depending on the needed byline style.
+// 7. Use credits.labelPreset: "by", "written", or "filipino" depending on the needed byline style.
 // 8. Optional credit fields: by, illustratedBy, animationBy, photosBy, layoutBy.
 
 window.CLSU_ARTICLES = (window.CLSU_ARTICLES || []).concat([

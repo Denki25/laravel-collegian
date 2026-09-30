@@ -3,7 +3,7 @@
 // 2. Remove the // comment markers.
 // 3. Update the fields with your finished Development Communication article.
 // 4. Keep the category as "DevCom" so the section filter works correctly.
-// 5. Use credits.labelPreset: "via", "written", or "filipino" for byline choices.
+// 5. Use credits.labelPreset: "by", "written", or "filipino" for byline choices.
 // 6. Optional credit fields: by, photosBy, illustratedBy, animationBy, layoutBy.
 
 window.CLSU_ARTICLES = (window.CLSU_ARTICLES || []).concat([
@@ -16,7 +16,7 @@ window.CLSU_ARTICLES = (window.CLSU_ARTICLES || []).concat([
          author: "JANELLE DADAG & DENRIC MENDOZA",
          authorLine: "By JANELLE DADAG & DENRIC MENDOZA/CLSU Collegian",
          credits: {
-             labelPreset: "via",
+             labelPreset: "by",
              by: "JANELLE DADAG & DENRIC MENDOZA/CLSU Collegian",
              
         labels: {
@@ -91,7 +91,7 @@ window.CLSU_ARTICLES = (window.CLSU_ARTICLES || []).concat([
          author: "ALIANAH MARIE PANGILINAN",
          authorLine: "By ALIANAH MARIE PANGILINAN/CLSU Collegian",
          credits: {
-             labelPreset: "via",
+             labelPreset: "by",
              by: "ALIANAH MARIE PANGILINAN/CLSU Collegian",
              photosBy: "JEXZY REIGN DE LARA/CLSU Collegian",
         labels: {

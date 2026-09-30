@@ -613,11 +613,11 @@ function normalizeCreditValue(value) {
 
 function getCreditLabelPreset(article) {
     const preset = (article?.credits?.labelPreset || article?.creditLabelPreset || "").trim().toLowerCase();
-    if (preset === "via" || preset === "written" || preset === "filipino") {
-        return preset;
+    if (preset === "by" || preset === "via" || preset === "written" || preset === "filipino") {
+        return preset === "via" ? "by" : preset;
     }
 
-    return article?.category === "Literary" ? "written" : "via";
+    return article?.category === "Literary" ? "written" : "by";
 }
 
 function getCreditLabels(article) {
@@ -637,7 +637,7 @@ function getCreditLabels(article) {
             layoutBy: "Inianyo ni/na:"
         }
         : {
-            by: preset === "written" ? "Written by:" : "Via:",
+            by: preset === "written" ? "Written by:" : "By:",
             illustratedBy: "Illustrated by:",
             animationBy: "Animation by:",
             photo: "Photo by:",

@@ -10,7 +10,7 @@ window.CLSU_ARTICLES = (window.CLSU_ARTICLES || []).concat([
          author: "Writer Name",
          authorLine: "By Writer Name, CLSU Collegian",
          credits: {
-             labelPreset: "via",
+             labelPreset: "by",
              by: "Writer Name, CLSU Collegian",
              layoutBy: "Layout Artist, CLSU Collegian"
          },

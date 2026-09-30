@@ -89,7 +89,7 @@ If you are working in the Laravel copy of the site, edit the matching files in `
     author: "AUTHOR NAME",
     authorLine: "By AUTHOR NAME/CLSU Collegian",
     credits: {
-        labelPreset: "via", // use "written" for Literary pieces
+        labelPreset: "by", // use "written" for Literary pieces
         by: "AUTHOR NAME/CLSU Collegian",
         photosBy: "PHOTOGRAPHER NAME/CLSU Collegian",
         labels: {

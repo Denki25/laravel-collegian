@@ -1,6 +1,6 @@
 // News article guide:
 // 1. Keep each slug unique across all section files.
-// 2. Use credits.labelPreset: "via" for standard write-ups.
+// 2. Use credits.labelPreset: "by" for standard write-ups.
 // 3. Use credits.labelPreset: "written" for First POV pieces.
 // 4. Use credits.labelPreset: "filipino" for Filipino labels.
 // 5. Optional credit fields: by, photosBy, illustratedBy, animationBy, layoutBy.
