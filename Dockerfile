@@ -9,34 +9,38 @@ COPY . .
 RUN npm run build
 
 
+FROM composer:2 AS composer-bin
+
+
 FROM php:8.4-fpm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    git \
-    unzip \
-    zip \
-    libzip-dev \
-    libpng-dev \
-    libjpeg62-turbo-dev \
-    libfreetype-dev \
-    libwebp-dev \
-    zlib1g-dev \
-    libonig-dev \
-    libsqlite3-dev \
-    curl \
     nginx \
     gettext-base \
-    pkg-config \
+    libfreetype6-dev \
+    libjpeg62-turbo-dev \
+    libpng-dev \
+    libsqlite3-dev \
+    libwebp-dev \
+    libzip-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" gd pdo_mysql pdo_sqlite zip opcache \
     && rm -rf /var/lib/apt/lists/*
 
-RUN docker-php-ext-configure gd \
-    --with-freetype \
-    --with-jpeg \
-    --with-webp
+COPY --from=composer-bin /usr/bin/composer /usr/bin/composer
 
-RUN docker-php-ext-install -j"$(nproc)" \
-    gd \
-    pdo_mysql \
-    pdo_sqlite \
-    zip
+WORKDIR /var/www
+
+COPY . .
+COPY --from=frontend /app/public/build ./public/build
+COPY docker/nginx.conf.template /etc/nginx/templates/app.conf.template
+COPY docker/start-container.sh /usr/local/bin/start-container
+
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && chmod +x /usr/local/bin/start-container \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/local/bin/start-container"]
