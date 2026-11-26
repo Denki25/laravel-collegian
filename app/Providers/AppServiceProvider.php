@@ -85,7 +85,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         if (app()->environment('production')) {
-            URL::useOrigin(config('app.url'));
             URL::forceHttps();
         }
     }
