@@ -1,0 +1,100 @@
+@font-face {
+    font-family: "Collegian Display";
+    src: url("/assets/fonts/HelveticaBlk___.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root,
+:root.dark {
+    --theme-color-primary: #bf4307 !important;
+    --theme-color-ui-accent-bg: #bf4307 !important;
+    --theme-color-focus-outline: #bf4307 !important;
+    --collegian-orange: #fe5d13;
+    --collegian-ink: #201b18;
+    --collegian-paper: #fff9f4;
+    --collegian-rule: #efe7df;
+}
+
+:root:not(.dark) {
+    --theme-color-body-bg: #fff9f4 !important;
+    --theme-color-content-border: #efe7df !important;
+}
+
+#statamic {
+    font-family: "Inter", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+#statamic h1,
+#statamic h2 {
+    font-family: "Collegian Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.025em;
+}
+
+#statamic button,
+#statamic [role="button"] {
+    border-radius: 0.5rem;
+}
+
+#statamic input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+#statamic select,
+#statamic textarea {
+    border-radius: 0.5rem;
+}
+
+#statamic :focus-visible {
+    outline: 3px solid #bf4307;
+    outline-offset: 2px;
+}
+
+#statamic table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* A warm, print-inspired workspace for the Collegian newsroom. */
+#statamic {
+    --theme-color-primary: #bf4307;
+    --theme-color-ui-accent-bg: #bf4307;
+    --theme-color-focus-outline: #bf4307;
+    color: var(--collegian-ink);
+}
+
+#statamic :is(a, button, [role="button"]) {
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+#statamic :is(a, button, [role="button"]):focus-visible,
+#statamic :is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--collegian-orange);
+    outline-offset: 2px;
+}
+
+#statamic :is(h1, h2) {
+    color: var(--collegian-ink);
+    text-wrap: balance;
+}
+
+#statamic :is(th, .publish-fields, .publish-sections) {
+    border-color: var(--collegian-rule);
+}
+
+#statamic :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: #ded3c9;
+}
+
+#statamic :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover {
+    border-color: #c7b6a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #statamic *,
+    #statamic *::before,
+    #statamic *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

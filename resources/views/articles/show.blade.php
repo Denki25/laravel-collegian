@@ -6,10 +6,10 @@
 @section('og_type', 'article')
 @section('og_title', $page->title ?? 'CLSU Collegian Article')
 @section('og_description', $page->summary ?? 'Campus stories from the official student publication of Central Luzon State University.')
-@section('og_image', !empty($page->image) ? asset($page->image) : (!empty($page->featured_image) ? asset($page->featured_image) : asset('PHOTOS/NEWS/news3.jpg')))
+@section('og_image', \App\Support\ArticleImage::url($page->image ?? $page->featured_image ?? 'PHOTOS/NEWS/news3.jpg'))
 @section('twitter_title', $page->title ?? 'CLSU Collegian Article')
 @section('twitter_description', $page->summary ?? 'Campus stories from the official student publication of Central Luzon State University.')
-@section('twitter_image', !empty($page->image) ? asset($page->image) : (!empty($page->featured_image) ? asset($page->featured_image) : asset('PHOTOS/NEWS/news3.jpg')))
+@section('twitter_image', \App\Support\ArticleImage::url($page->image ?? $page->featured_image ?? 'PHOTOS/NEWS/news3.jpg'))
 @section('body_class', 'article-page')
 
 @section('content')
@@ -57,7 +57,7 @@
                         <div class="article-image-carousel-stage">
                             @foreach ($articleImages as $index => $image)
                                 <div class="article-image-slide{{ $index === 0 ? ' active' : '' }}" data-slide-index="{{ $index }}" aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
-                                    <img src="{{ asset($image['src']) }}" alt="{{ $image['alt'] ?: ($page->title ?? 'Article image') }}" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
+                                    <img src="{{ $image['src'] }}" alt="{{ $image['alt'] ?: ($page->title ?? 'Article image') }}" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
                                     @if ($image['caption'])
                                         <div class="article-image-slide-caption">{{ $image['caption'] }}</div>
                                     @endif
@@ -102,7 +102,7 @@
                     @forelse ($relatedArticles as $related)
                         <a class="related-card" href="{{ url('/article/' . $related['slug']) }}">
                             @if ($related['image'])
-                                <img src="{{ asset($related['image']) }}" alt="{{ $related['imageAlt'] ?: $related['title'] }}" loading="lazy">
+                                <img src="{{ $related['image'] }}" alt="{{ $related['imageAlt'] ?: $related['title'] }}" loading="lazy">
                             @else
                                 <span class="related-thumb-placeholder" aria-hidden="true">NEWS</span>
                             @endif

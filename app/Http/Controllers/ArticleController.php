@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Statamic\Facades\Entry;
 use Illuminate\Support\Str;
+use App\Support\ArticleImage;
 
 class ArticleController extends Controller
 {
@@ -33,11 +34,11 @@ class ArticleController extends Controller
         $images = collect(data_get($entry, 'images', []))
             ->map(function ($image) {
                 if (is_string($image)) {
-                    return ['src' => $image, 'alt' => '', 'caption' => ''];
+                    return ['src' => ArticleImage::url($image), 'alt' => '', 'caption' => ''];
                 }
 
                 return [
-                    'src' => (string) data_get($image, 'src', data_get($image, 'image', data_get($image, 'url', ''))),
+                    'src' => ArticleImage::url(data_get($image, 'src', data_get($image, 'image', data_get($image, 'url', $image)))),
                     'alt' => (string) data_get($image, 'alt', data_get($image, 'imageAlt', '')),
                     'caption' => (string) data_get($image, 'caption', data_get($image, 'description', '')),
                 ];
@@ -45,9 +46,9 @@ class ArticleController extends Controller
             ->filter(fn (array $image) => $image['src'] !== '')
             ->values();
 
-        if ($images->isEmpty() && is_string($imageValue) && $imageValue !== '') {
+        if ($images->isEmpty() && $imageValue) {
             $images = collect([[
-                'src' => $imageValue,
+                'src' => ArticleImage::url($imageValue),
                 'alt' => (string) data_get($entry, 'imageAlt', data_get($entry, 'image_alt', data_get($entry, 'title', ''))),
                 'caption' => '',
             ]]);
@@ -76,7 +77,7 @@ class ArticleController extends Controller
                     'date' => data_get($related, 'date') instanceof \Carbon\CarbonInterface
                         ? data_get($related, 'date')->format('F j, Y')
                         : (string) data_get($related, 'date'),
-                    'image' => is_string($relatedImage) ? $relatedImage : '',
+                    'image' => ArticleImage::url($relatedImage),
                     'imageAlt' => (string) data_get($related, 'imageAlt', data_get($related, 'title', '')),
                 ];
             })

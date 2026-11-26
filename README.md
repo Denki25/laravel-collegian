@@ -17,7 +17,7 @@ If you want, we can migrate multimedia and issues into Statamic later too. For n
 Statamic has a browser-based admin area called the Control Panel.
 
 Local:
-- `http://127.0.0.1:8000/cp`
+- `http://127.0.0.1:8010/cp`
 
 If the site is already deployed:
 - `https://your-domain/cp`
@@ -142,7 +142,7 @@ published: true
 
 ### Create or update an article in the Control Panel
 
-1. Open `http://127.0.0.1:8000/cp`
+1. Open `http://127.0.0.1:8010/cp`
 2. Log in
 3. Go to `Collections`
 4. Open `Articles`
@@ -336,4 +336,46 @@ Articles and Statamic editor accounts are file-based (`content/` and `users/`), 
 - Articles: use Statamic entries in `content/collections/articles/` or the Control Panel
 - Multimedia: edit `public/data/multimedia.js`
 - Issues: edit `public/data/issues.js`
-- Control Panel: `http://127.0.0.1:8000/cp`
+- Control Panel: `http://127.0.0.1:8010/cp`
+# Statamic Control Panel and article photos
+
+## Open the Statamic Control Panel
+
+On Windows, start the Laravel site with `.\scripts\serve-windows.ps1` (or run the **Laravel: Serve** VS Code task), then open **http://127.0.0.1:8010/cp**. This selects a PHP runtime with GD JPEG support so Statamic can process `.jpg` uploads after sending them to Google Drive. On macOS or Linux, use PHP 8.4 with GD built with JPEG support, then run `php artisan serve`. Sign in with your Statamic user account. The Control Panel is served at `/cp`; no separate Statamic application is needed. If you do not have an account yet, run `php please make:user` and follow the prompts to create one. On the deployed site, use `https://YOUR-DOMAIN/cp`.
+
+If `/cp` redirects or its appearance differs from what you expect, check `config/statamic/cp.php` and the user's role/permissions. The CP configuration may be edited independently of the public site.
+
+## Google Drive image storage setup
+
+The `article_photos` Statamic asset container uses the `google` filesystem disk. Existing `PHOTOS/...` files and content values remain in place and continue rendering. New images uploaded in the CP are served through `/media/...`; the first request copies an image into `storage/app/media-cache/` so later page views do not call Drive.
+
+### Configure Google Drive OAuth
+
+Use an OAuth client tied to the Google account that owns or can edit the article-photo Drive folder. A user refresh token gives uploads storage in that user's Drive quota.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), select a project, enable the **Google Drive API**, and configure the OAuth consent screen. Add the `https://www.googleapis.com/auth/drive` scope and add your Google account as a test user while the app is in testing.
+2. Under **APIs & Services → Credentials**, create an **OAuth client ID** (Desktop app is suitable for a local project). Copy its client ID and client secret.
+3. On the OAuth consent screen, change the Publishing status to **In production** before creating the refresh token. Google refresh tokens for an External app left in Testing expire after 7 days.
+4. Open the [OAuth 2.0 Playground](https://developers.google.com/oauthplayground/). Click the settings gear, enable **Use your own OAuth credentials**, and enter the OAuth client ID and secret. In Step 1, authorize `https://www.googleapis.com/auth/drive`; in Step 2, exchange the authorization code for tokens and copy the refresh token.
+5. Create or choose a folder in the user's Google Drive and copy the folder ID from its URL (the part after `/folders/`).
+6. Set these variables in `.env` locally and in your deployment's environment settings:
+
+   ```dotenv
+   GOOGLE_DRIVE_FOLDER_ID=your-folder-id
+   GOOGLE_DRIVE_CLIENT_ID=your-oauth-client-id
+   GOOGLE_DRIVE_CLIENT_SECRET=your-oauth-client-secret
+   GOOGLE_DRIVE_REFRESH_TOKEN=your-refresh-token
+   GOOGLE_DRIVE_CA_BUNDLE=
+   ```
+
+   Keep the client secret and refresh token private. `.env` is gitignored; never commit OAuth credentials. The legacy `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON_BASE64` setting is an optional fallback only when all three OAuth variables are empty.
+
+The app can start without Drive credentials, and legacy local `PHOTOS/...` images keep working. After changing hosted environment variables, redeploy/restart the service so Laravel reloads configuration.
+
+### Upload images in Statamic
+
+1. Sign in at `/cp` with a user who can edit articles and assets.
+2. Open **Collections → Articles**, create or edit an article, and use **Featured Image** to upload a JPG, JPEG, PNG, or WebP file or select an existing asset.
+3. Save/publish the entry. The upload is stored in the shared Drive folder; the article page, listing cards, related stories, and share metadata use the same image.
+
+The container rejects files larger than 10 MB. Keep `public/PHOTOS/` in place while old content still references it. The optional bulk migration is intentionally not run automatically.

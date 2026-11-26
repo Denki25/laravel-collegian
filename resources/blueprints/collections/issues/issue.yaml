@@ -46,9 +46,11 @@ tabs:
           -
             handle: image
             field:
-              type: text
+              type: assets
               display: Featured Image
-              instructions: 'Relative path inside public/, for example PHOTOS/NEWS/news16.jpg'
+              container: article_photos
+              max_files: 1
+              mode: grid
           -
             handle: imageAlt
             field:

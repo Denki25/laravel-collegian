@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="GOOGLE_DRIVE_FOLDER_ID" value="" force="true"/>
+        <env name="GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON_BASE64" value="" force="true"/>
+        <env name="GOOGLE_DRIVE_CA_BUNDLE" value="" force="true"/>
     </php>
 </phpunit>

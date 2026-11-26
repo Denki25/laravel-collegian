@@ -1,0 +1,5 @@
+title: Article Photos
+disk: google
+validate:
+  - 'mimes:jpg,jpeg,png,webp'
+  - 'max:10240'

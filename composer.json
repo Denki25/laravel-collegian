@@ -9,6 +9,7 @@
         "php": "^8.4",
         "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
+        "masbug/flysystem-google-drive-ext": "^2.6",
         "statamic/cms": "^6.26"
     },
     "require-dev": {

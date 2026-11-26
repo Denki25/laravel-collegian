@@ -1,5 +1,6 @@
 @php
     use Statamic\Facades\Entry;
+    use App\Support\ArticleImage;
 
     $articles = Entry::query()
         ->where('collection', 'articles')
@@ -29,10 +30,20 @@
                     ? data_get($entry, 'date')->format('Y-m-d')
                     : (string) data_get($entry, 'date'),
                 'readTime' => (string) data_get($entry, 'readTime', data_get($entry, 'read_time', '')),
-                'image' => is_string($featuredImage) ? $featuredImage : '',
+                'image' => ArticleImage::url($featuredImage),
                 'imageAlt' => (string) data_get($entry, 'imageAlt', data_get($entry, 'image_alt', data_get($entry, 'title', ''))),
                 'imageCaption' => (string) data_get($entry, 'imageCaption', data_get($entry, 'caption', '')),
-                'images' => data_get($entry, 'images', []),
+                'images' => collect(data_get($entry, 'images', []))->map(function ($image) {
+                    if (is_string($image) || is_object($image)) {
+                        return ['src' => ArticleImage::url($image), 'alt' => '', 'caption' => ''];
+                    }
+
+                    return [
+                        'src' => ArticleImage::url(data_get($image, 'src', data_get($image, 'image', data_get($image, 'url', '')))),
+                        'alt' => (string) data_get($image, 'alt', data_get($image, 'imageAlt', '')),
+                        'caption' => (string) data_get($image, 'caption', data_get($image, 'description', '')),
+                    ];
+                })->filter(fn ($image) => $image['src'] !== '')->values()->all(),
                 'literaryMedia' => data_get($entry, 'literaryMedia'),
                 'body' => (string) data_get($entry, 'content'),
             ];
@@ -60,7 +71,7 @@
                     : (string) data_get($entry, 'date'),
                 'subtitle' => (string) data_get($entry, 'subtitle', ''),
                 'summary' => (string) data_get($entry, 'summary', ''),
-                'image' => (string) data_get($entry, 'image', ''),
+                'image' => ArticleImage::url(data_get($entry, 'image', '')),
                 'imageAlt' => (string) data_get($entry, 'imageAlt', ''),
                 'links' => array_values(array_filter(array_map(function ($item) {
                     if (!is_string($item)) {
